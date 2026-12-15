@@ -13,4 +13,6 @@ main{max-width:46rem;margin:0 auto;padding:0 20px 40px}
 .newsletter input,.newsletter button{font:inherit;padding:6px 10px}
 .newsletter-note{color:var(--muted);font-size:.9rem}
 .objection{border:2px solid var(--accent);padding:12px 16px;border-radius:6px}
+html.embedded .site-header{display:none}
+html.embedded .footer-brand{display:none}
 `;

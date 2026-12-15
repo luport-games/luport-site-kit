@@ -235,12 +235,38 @@ test('404: no canonical/hreflang, noindex', () => {
   assert.match(h, /<meta name="robots" content="noindex"/);
 });
 
-test('no scripts, no external fonts or CDNs', () => {
+test('only the small inline embed script, no external scripts, fonts or CDNs', () => {
   for (const f of ['index.html', 'de/index.html', 'devlog/index.html', 'privacy/index.html']) {
     const html = dist(f);
-    assert.ok(!/<script/i.test(html), `${f} has <script>`);
+    assert.ok(!/<script[^>]*\bsrc=/i.test(html), `${f} has an external script`);
+    assert.equal((html.match(/<script/gi) ?? []).length, 1, `${f}: exactly one inline script`);
     assert.ok(!/fonts\.(googleapis|gstatic)|cdn\./i.test(html), `${f} external font/CDN`);
     assert.ok(!/<link[^>]+rel="stylesheet"[^>]+href="https?:/i.test(html));
+  }
+});
+
+test('framed pages hide their own header and overview link (class "embedded" on <html>)', () => {
+  for (const f of ['index.html', 'de/index.html', 'devlog/index.html', 'privacy/index.html', '404.html']) {
+    const html = dist(f);
+    assert.match(html, /window\.self!==window\.top/, f);
+    assert.match(html, /className\+=' embedded'/, f);
+    assert.match(html, /html\.embedded \.site-header\{display:none\}/, f);
+    assert.match(html, /html\.embedded \.footer-brand\{display:none\}/, f);
+  }
+});
+
+test('entry pages (base root, EN and DE) open the start page viewer when called directly', () => {
+  const en = dist('index.html');
+  assert.match(en, /location\.replace\(location\.origin\+'\/#example'\)/);
+  assert.ok(en.includes("localStorage.setItem('luport-lang','en')"));
+  const de = dist('de/index.html');
+  assert.match(de, /location\.replace\(location\.origin\+'\/#example'\)/);
+  assert.ok(de.includes("localStorage.setItem('luport-lang','de')"));
+});
+
+test('other pages (devlog, legal, 404) never redirect', () => {
+  for (const f of ['devlog/index.html', 'privacy/index.html', 'de/datenschutz/index.html', '404.html']) {
+    assert.ok(!/location\.replace/.test(dist(f)), f);
   }
 });
 
@@ -302,14 +328,20 @@ test('Privacy EN/DE: GitHub Pages as host, all Luport sites, no newsletter secti
     const h = dist(file);
     assert.match(h, new RegExp(`<html lang="${lang}"`));
     assert.ok(h.includes('GitHub Pages'));
-    for (const s of ['luport.de', 'games.luport.de', 'games.luport.de/slow-giant/', 'games.luport.de/curveball/', 'games.luport.de/circuit-breaker/',
-      'games.luport.de/block-shots/', 'games.luport.de/bouncing-balls/', 'ai.luport.de', 'ai.luport.de/cerebro/', 'ai.luport.de/statusline/', 'studio.luport.de']) {
+    for (const s of ['luport.de', 'games.luport.de', 'ai.luport.de', 'studio.luport.de', 'consulting.luport.de']) {
       assert.ok(h.includes(s), `${file} missing ${s}`);
     }
+    // general wording instead of single projects, so future projects are covered
+    for (const s of ['slow-giant', 'curveball', 'cerebro', 'statusline', 'block-shots']) {
+      assert.ok(!h.match(/<article class="legal"[\s\S]*<\/article>/)[0].includes(s), `${file} must not list single project ${s}`);
+    }
+    assert.ok(lang === 'de' ? /mit (seinen|ihren) Projektseiten/.test(h) : /with (its|their) project pages/.test(h), `${file} project pages wording`);
     assert.ok(!/newsletter|opt-in/i.test(h.match(/<article class="legal"[\s\S]*<\/article>/)[0]), `${file} must not mention a newsletter`);
     assert.ok(!/without JavaScript|ohne JavaScript/.test(h.match(/<article class="legal"[\s\S]*<\/article>/)[0]), `${file} must not claim JS-free`);
     assert.ok(h.includes('luport-lang') || /local storage|lokalen Speicher/.test(h), `${file} must mention the language setting in local storage`);
-    assert.ok(/<h2>8\. /.test(h) && !/<h2>9\. /.test(h), `${file} numbering must end at 8`);
+    assert.ok(/<h2>9\. /.test(h) && !/<h2>10\. /.test(h), `${file} numbering must end at 9`);
+    assert.ok(h.includes('youtube-nocookie.com') && h.includes('Gordon House, Barrow Street, Dublin 4') && h.includes('https://policies.google.com/privacy'), `${file} YouTube section`);
+    assert.match(h, /Art\. 6 (Abs\. 1 lit\. a DSGVO|\(1\)\(a\) GDPR)/);
     assert.match(h, /Art\. 6 (Abs\. 1 lit\. f DSGVO|\(1\)\(f\) GDPR)/);
   }
   const en = dist('privacy/index.html');

@@ -47,19 +47,15 @@ export const legal: LegalData = {
   vatId: '',
   brand: 'Luport',
   hub: 'games.luport.de',
+  /** top-level hosts only; project pages below them are covered generally (see Privacy/Impressum) */
   sites: [
     'luport.de',
     'games.luport.de',
-    'games.luport.de/slow-giant/',
-    'games.luport.de/curveball/',
-    'games.luport.de/circuit-breaker/',
-    'games.luport.de/block-shots/',
-    'games.luport.de/bouncing-balls/',
     'ai.luport.de',
-    'ai.luport.de/cerebro/',
-    'ai.luport.de/statusline/',
     'studio.luport.de',
+    'consulting.luport.de',
   ],
+
 };
 
 function anyPlaceholder(v: unknown): boolean {

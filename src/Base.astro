@@ -27,6 +27,19 @@ const site = Astro.site;
 const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
 const altUrl = site && !noindex ? new URL(withBase(base, altPath), site).href : undefined;
 const css = themeCss(theme);
+
+// Framed in the start page viewer (games.luport.de): the viewer brings the navigation, so the page hides its own.
+// Called directly, an entry page (base root, EN or DE) opens itself inside that viewer: <origin>/#<slug>.
+const slug = base.replace(/^\/+|\/+$/g, '');
+const here = Astro.url.pathname;
+const entryPaths = [withBase(base, '/'), withBase(base, '/de/')].map((p) => (p.endsWith('/') ? p : `${p}/`));
+const isEntry = slug !== '' && !slug.includes('/') && entryPaths.includes(here.endsWith('/') ? here : `${here}/`);
+const embedScript =
+  `(function(){var d=document.documentElement;if(window.self!==window.top){d.className+=' embedded';return;}` +
+  (isEntry
+    ? `if(/^https?:$/.test(location.protocol)){try{localStorage.setItem('luport-lang','${lang}');}catch(e){}location.replace(location.origin+'/#${slug}');}`
+    : '') +
+  `})();`;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -43,6 +56,7 @@ const css = themeCss(theme);
     <meta property="og:description" content={description} />
     <style set:html={css}></style>
     <style set:html={baseCss}></style>
+    <script is:inline set:html={embedScript}></script>
     <slot name="head" />
   </head>
   <body>

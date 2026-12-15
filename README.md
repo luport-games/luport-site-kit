@@ -2,7 +2,7 @@
 
 Shared Astro building blocks for the Luport websites (games overview, The Slow Giant, Curve Ball, Circuit Breaker). English lives under `/`, German under `/de/`. No cookies, no tracking, no external scripts or fonts; every page works without JavaScript.
 
-Versions are git tags (`v1` ... `v5`, ...). Push only the tag you need, one at a time (e.g. `git push origin v5`), never all tags at once.
+Versions are git tags (`v1` ... `v6`, ...). Push only the tag you need, one at a time (e.g. `git push origin v6`), never all tags at once.
 
 ## Install
 
@@ -16,7 +16,7 @@ Locally (current setup of the site repos):
 }
 ```
 
-The kit repository is public (`luport-games/luport-site-kit`). Later from GitHub: `"@luport/site-kit": "github:luport-games/luport-site-kit#v5"`. The kit ships `.astro` and `.ts` source, which Astro compiles in the site build. If a copy (not a symlink) ends up in `node_modules`, add `vite: { ssr: { noExternal: ['@luport/site-kit'] } }` to `astro.config.mjs`.
+The kit repository is public (`luport-games/luport-site-kit`). Later from GitHub: `"@luport/site-kit": "github:luport-games/luport-site-kit#v6"`. The kit ships `.astro` and `.ts` source, which Astro compiles in the site build. If a copy (not a symlink) ends up in `node_modules`, add `vite: { ssr: { noExternal: ['@luport/site-kit'] } }` to `astro.config.mjs`.
 
 ## Exports
 
@@ -102,3 +102,6 @@ The default list in `src/social.ts` (`socialLinks`) is **empty**, so no social s
 © Fabrizio La Verde / Luport. Alle Rechte vorbehalten. Der Code und die Inhalte dieses Repos sind öffentlich einsehbar, aber nicht frei lizenziert.
 
 © Fabrizio La Verde / Luport. All rights reserved. The code and content of this repository are publicly viewable but not freely licensed.
+
+## Framed use (v6)
+The start pages (games.luport.de etc.) open every project in a viewer iframe with their own back bar. `Base.astro` therefore adds the class `embedded` to `<html>` when framed (hides the kit header and the overview link). Entry pages (`<base>/` and `<base>/de/`) opened directly redirect to `<origin>/#<slug>` (slug = last segment of `base`) so they open in the viewer; all other pages stay as they are.

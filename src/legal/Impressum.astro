@@ -12,7 +12,7 @@ const p = legal.provider[lang];
     <h2>Angaben gemäß § 5 DDG</h2>
     <p>{p.name}<br />{p.street}<br />{p.city}</p>
     {legal.legalForm && <p>Rechtsform: {legal.legalForm}</p>}
-    <p>Angebot: {legal.brand}, Webseiten unter {legal.sites.join(', ')}</p>
+    <p>Angebot: {legal.brand}, Webseiten unter {legal.sites.join(', ')} (einschließlich Unterseiten und Projektseiten)</p>
     <h2>Kontakt</h2>
     <p>E-Mail: <a href={`mailto:${legal.email}`}>{legal.email}</a>{p.phone && <><br />Telefon: {p.phone}</>}</p>
     {legal.vatId && <p>Umsatzsteuer-Identifikationsnummer nach § 27a UStG: {legal.vatId}</p>}
@@ -27,7 +27,7 @@ const p = legal.provider[lang];
     <h2>Information pursuant to § 5 DDG</h2>
     <p>{p.name}<br />{p.street}<br />{p.city}</p>
     {legal.legalForm && <p>Legal form: {legal.legalForm}</p>}
-    <p>Service: {legal.brand}, websites at {legal.sites.join(', ')}</p>
+    <p>Service: {legal.brand}, websites at {legal.sites.join(', ')} (including subpages and project pages)</p>
     <h2>Contact</h2>
     <p>Email: <a href={`mailto:${legal.email}`}>{legal.email}</a>{p.phone && <><br />Phone: {p.phone}</>}</p>
     {legal.vatId && <p>VAT ID pursuant to § 27a UStG: {legal.vatId}</p>}
