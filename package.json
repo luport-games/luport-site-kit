@@ -1,0 +1,33 @@
+{
+  "name": "@luport/site-kit",
+  "version": "5.0.0",
+  "description": "Shared Astro building blocks for the Luport Games websites",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "exports": {
+    "./Base.astro": "./src/Base.astro",
+    "./LangSwitch.astro": "./src/LangSwitch.astro",
+    "./Footer.astro": "./src/Footer.astro",
+    "./Newsletter.astro": "./src/Newsletter.astro",
+    "./Impressum.astro": "./src/legal/Impressum.astro",
+    "./Privacy.astro": "./src/legal/Privacy.astro",
+    "./legal-data": "./src/legal/data.ts",
+    "./devlog": "./src/devlog.ts",
+    "./rss": "./src/rss.ts",
+    "./i18n": "./src/i18n.ts",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "README.md"],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "astro": "^5.0.0",
+    "@astrojs/rss": "^4.0.0"
+  },
+  "devDependencies": {
+    "astro": "^5.0.0",
+    "@astrojs/rss": "^4.0.0"
+  }
+}

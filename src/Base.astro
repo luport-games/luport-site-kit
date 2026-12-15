@@ -1,0 +1,54 @@
+---
+import LangSwitch from './LangSwitch.astro';
+import Footer from './Footer.astro';
+import type { SocialLink } from './social.ts';
+import { baseCss } from './styles.ts';
+import { themeCss, type Theme } from './theme.ts';
+import { otherLang, ui, withBase, type Lang } from './i18n.ts';
+
+export type { Theme };
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** path of this page in the other language, relative to the site (without base), e.g. "/de/devlog/" */
+  altPath: string;
+  theme: Theme;
+  /** error pages: no canonical/hreflang, `noindex` */
+  noindex?: boolean;
+  /** footer social links; defaults to the (empty) central list in social.ts */
+  social?: SocialLink[];
+}
+const { lang, title, description, altPath, theme, noindex = false, social } = Astro.props;
+const other = otherLang(lang);
+const base = import.meta.env.BASE_URL;
+const site = Astro.site;
+const canonical = site && !noindex ? new URL(Astro.url.pathname, site).href : undefined;
+const altUrl = site && !noindex ? new URL(withBase(base, altPath), site).href : undefined;
+const css = themeCss(theme);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <link rel="alternate" hreflang={lang} href={canonical} />}
+    {altUrl && <link rel="alternate" hreflang={other} href={altUrl} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <style set:html={css}></style>
+    <style set:html={baseCss}></style>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    <header class="site-header"><LangSwitch lang={lang} altPath={altPath} /></header>
+    <main id="main"><slot /></main>
+    <Footer lang={lang} social={social} />
+  </body>
+</html>

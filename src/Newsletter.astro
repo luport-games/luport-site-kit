@@ -1,0 +1,22 @@
+---
+import { ui, type Lang } from './i18n.ts';
+
+interface Props {
+  /** form target of the newsletter service; null renders nothing (no service set up yet) */
+  action: string | null;
+  lang: Lang;
+}
+const { action, lang } = Astro.props;
+const t = ui[lang];
+---
+{action && (
+  <form class="newsletter" action={action} method="post">
+    <h2>{t.newsletterTitle}</h2>
+    <label>
+      <span>{t.newsletterEmail}</span>
+      <input type="email" name="email" required autocomplete="email" />
+    </label>
+    <button type="submit">{t.newsletterSubmit}</button>
+    <p class="newsletter-note">{t.newsletterNote}</p>
+  </form>
+)}

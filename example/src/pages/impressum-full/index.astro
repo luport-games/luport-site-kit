@@ -1,0 +1,10 @@
+---
+import Base from '@luport/site-kit/Base.astro';
+import Impressum from '@luport/site-kit/Impressum.astro';
+import { legal } from '@luport/site-kit/legal-data';
+import { theme } from '../../theme.ts';
+const data = { ...legal, legalForm: 'Test GbR', vatId: 'DE123456789' };
+---
+<Base lang="en" title="Legal notice" description="Legal notice" altPath="/de/impressum/" theme={theme}>
+  <Impressum lang="en" data={data} />
+</Base>

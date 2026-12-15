@@ -1,0 +1,25 @@
+---
+import { legalUrls, ui, type Lang } from './i18n.ts';
+import { socialLinks, type SocialLink } from './social.ts';
+
+interface Props {
+  lang: Lang;
+  /** override the central list in social.ts (empty by default: no social section) */
+  social?: SocialLink[];
+}
+const { lang, social = socialLinks } = Astro.props;
+const urls = legalUrls[lang];
+const t = ui[lang];
+---
+<footer class="site-footer">
+  <p class="footer-brand"><a href={urls.overview}>{t.overview}</a></p>
+  {social.length > 0 && (
+    <ul class="footer-social">
+      {social.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}
+    </ul>
+  )}
+  <ul class="footer-legal">
+    <li><a href={urls.impressum}>{t.impressum}</a></li>
+    <li><a href={urls.privacy}>{t.privacy}</a></li>
+  </ul>
+</footer>

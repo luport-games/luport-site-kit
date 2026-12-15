@@ -1,0 +1,15 @@
+---
+import { otherLang, ui, withBase, type Lang } from './i18n.ts';
+
+interface Props {
+  lang: Lang;
+  /** path of the same page in the other language, relative to the site (without base), e.g. "/de/" */
+  altPath: string;
+}
+const { lang, altPath } = Astro.props;
+const other = otherLang(lang);
+const href = withBase(import.meta.env.BASE_URL, altPath);
+---
+<nav class="lang-switch" aria-label={ui[lang].langNav}>
+  <a href={href} hreflang={other} lang={other} rel="alternate" title={ui[lang].switchLabel}>{ui[lang].switchTo}</a>
+</nav>

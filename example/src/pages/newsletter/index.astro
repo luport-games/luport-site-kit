@@ -1,0 +1,8 @@
+---
+import Base from '@luport/site-kit/Base.astro';
+import Newsletter from '@luport/site-kit/Newsletter.astro';
+import { theme } from '../../theme.ts';
+---
+<Base lang="en" title="Newsletter" description="Newsletter test" altPath="/de/" theme={theme}>
+  <Newsletter action="https://newsletter.example.test/subscribe" lang="en" />
+</Base>

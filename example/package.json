@@ -1,0 +1,6 @@
+{
+  "name": "luport-site-kit-example",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@luport/site-kit": "file:.." }
+}

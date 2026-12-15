@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@luport/site-kit/Base.astro';
+import { getPosts } from '@luport/site-kit/devlog';
+import { ui, withBase, langPath } from '@luport/site-kit/i18n';
+import { theme } from '../../../theme.ts';
+
+const lang = 'de';
+const posts = getPosts(await getCollection('devlog'), lang);
+---
+<Base lang={lang} title="Devlog" description="Devlog" altPath="/devlog/" theme={theme}>
+  <h1>Devlog</h1>
+  <ul>
+    {posts.map((p) => (
+      <li><a href={withBase(import.meta.env.BASE_URL, langPath(lang, `/devlog/${p.slug}/`))}>{p.data.title}</a>{p.fallback && <>{" "}<span lang="en">{ui.en.english}</span></>}</li>
+    ))}
+  </ul>
+</Base>
