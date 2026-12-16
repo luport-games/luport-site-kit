@@ -99,9 +99,9 @@ The default list in `src/social.ts` (`socialLinks`) is **empty**, so no social s
 
 ## Rechte / Rights
 
-© Fabrizio La Verde / Luport. Alle Rechte vorbehalten. Der Code und die Inhalte dieses Repos sind öffentlich einsehbar, aber nicht frei lizenziert.
+© Luport. Alle Rechte vorbehalten. Der Code und die Inhalte dieses Repos sind öffentlich einsehbar, aber nicht frei lizenziert.
 
-© Fabrizio La Verde / Luport. All rights reserved. The code and content of this repository are publicly viewable but not freely licensed.
+© Luport. All rights reserved. The code and content of this repository are publicly viewable but not freely licensed.
 
 ## Framed use (v6)
 The start pages (games.luport.de etc.) open every project in a viewer iframe with their own back bar. `Base.astro` therefore adds the class `embedded` to `<html>` when framed (hides the kit header and the overview link). Entry pages (`<base>/` and `<base>/de/`) opened directly redirect to `<origin>/#<slug>` (slug = last segment of `base`) so they open in the viewer; all other pages stay as they are.
