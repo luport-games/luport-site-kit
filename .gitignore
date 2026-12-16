@@ -4,3 +4,7 @@ dist/
 .env
 .env.*
 .DS_Store
+
+# Agent-Anweisungen nur lokal, nie in öffentliche Repos
+AGENTS.md
+CLAUDE.md
