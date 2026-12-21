@@ -52,8 +52,10 @@ export const ui = {
 
 export const HUB = 'https://games.luport.de';
 
-/** Absolute URLs of the central legal pages (hosted on games.luport.de only). */
+/** Central legal pages on luport.de for all Luport sites (owner, 2026-12-21; DE/EN on the same page). */
+export const LEGAL_IMPRESSUM = 'https://luport.de/impressum.html';
+export const LEGAL_PRIVACY = 'https://luport.de/privacy.html';
 export const legalUrls = {
-  en: { impressum: `${HUB}/impressum/`, privacy: `${HUB}/privacy/`, overview: `${HUB}/` },
-  de: { impressum: `${HUB}/de/impressum/`, privacy: `${HUB}/de/datenschutz/`, overview: `${HUB}/de/` },
+  en: { impressum: LEGAL_IMPRESSUM, privacy: LEGAL_PRIVACY, overview: `${HUB}/` },
+  de: { impressum: LEGAL_IMPRESSUM, privacy: LEGAL_PRIVACY, overview: `${HUB}/de/` },
 } as const;

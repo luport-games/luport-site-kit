@@ -24,10 +24,8 @@ The kit repository is public (`luport-games/luport-site-kit`). Later from GitHub
 |---|---|
 | `@luport/site-kit/Base.astro` | Page shell: `<html lang>`, head (title, description, canonical, hreflang), theme CSS variables, language switch, footer, `<slot/>`, `<slot name="head"/>` |
 | `@luport/site-kit/LangSwitch.astro` | Plain link to the other language (used by Base) |
-| `@luport/site-kit/Footer.astro` | Impressum, Datenschutz (absolute links to `games.luport.de`), link to the overview, and a social section only if links are configured (see below) |
+| `@luport/site-kit/Footer.astro` | Impressum, Datenschutz (absolute links to the central pages https://luport.de/impressum.html and https://luport.de/privacy.html), link to the overview, and a social section only if links are configured (see below) |
 | `@luport/site-kit/Newsletter.astro` | Form; with `action={null}` it renders nothing |
-| `@luport/site-kit/Impressum.astro`, `Privacy.astro` | Full legal text, prop `lang` (`'en'` or `'de'`) |
-| `@luport/site-kit/legal-data` | `legal` (imprint data) and `hasPlaceholders` |
 | `@luport/site-kit/devlog` | `devlogSchema`, `getPosts`, types |
 | `@luport/site-kit/rss` | `devlogFeed` |
 | `@luport/site-kit/i18n` | `Lang`, `otherLang`, `withBase`, `langPath`, `ui` strings, `legalUrls` |
@@ -79,7 +77,7 @@ export async function GET(context) {
 
 ### Legal pages
 
-Only `games.luport.de` hosts them (the privacy policy covers all Luport sites: luport.de, games, ai and studio subdomains) (`/impressum/`, `/privacy/`, `/de/impressum/`, `/de/datenschutz/`); the footer of every site links there. Render them with `<Impressum lang="de" />` inside `Base`. Imprint data is maintained in `src/legal/data.ts` only: name, address, `phone` (a second fast contact channel besides email, required by § 5 DDG), optional `legalForm` and `vatId` (rendered only if non-empty). `hasPlaceholders` is computed from the data (`true` while any value still contains a `[...]` placeholder). The overview site's tests assert `hasPlaceholders === false` when `CI` is set, so the deploy workflow fails until real data are entered. The privacy text is a draft that the owner must review.
+The kit has no legal pages of its own (since v8, 2026-12-21). Impressum and privacy policy are central on luport.de for all Luport sites: https://luport.de/impressum.html and https://luport.de/privacy.html (DE/EN on the same page). The footer of every site links there.
 
 ### Footer social links
 

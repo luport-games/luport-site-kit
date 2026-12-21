@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { getPosts, devlogSchema } from '../src/devlog.ts';
 import { devlogFeed } from '../src/rss.ts';
 import { otherLang, withBase } from '../src/i18n.ts';
-import { hasPlaceholders, legal, missingRequired } from '../src/legal/data.ts';
 import { socialLinks } from '../src/social.ts';
 import { themeCss } from '../src/theme.ts';
 
@@ -118,39 +117,6 @@ test('themeCss: strips "<" so values cannot close the style element', () => {
   assert.match(css, /--bg:#000;/);
 });
 
-test('legal data: hasPlaceholders is computed from the data (any "[" left)', () => {
-  const strings = [];
-  (function collect(v) {
-    if (typeof v === 'string') strings.push(v);
-    else if (Array.isArray(v)) v.forEach(collect);
-    else if (v && typeof v === 'object') Object.values(v).forEach(collect);
-  })(legal);
-  assert.equal(hasPlaceholders, strings.some((v) => v.includes('[')) || missingRequired(legal).length > 0);
-});
-
-test('legal data: empty required fields count like placeholders, phone is optional', () => {
-  assert.deepEqual(missingRequired(legal), []);
-  const empty = structuredClone(legal);
-  empty.provider.de.name = '';
-  empty.provider.en.street = '  ';
-  empty.email = '';
-  assert.deepEqual(missingRequired(empty), ['provider.en.street', 'provider.de.name', 'email']);
-  const noPhone = structuredClone(legal);
-  noPhone.provider.en.phone = '';
-  noPhone.provider.de.phone = '';
-  assert.deepEqual(missingRequired(noPhone), []);
-});
-
-test('legal data: filled in, no placeholders; phone/legalForm/vatId empty', () => {
-  assert.equal(hasPlaceholders, false);
-  assert.equal(legal.provider.de.name, 'Fabrizio La Verde');
-  assert.equal(legal.email, 'luport.games@gmail.com');
-  assert.equal(legal.provider.en.phone, '');
-  assert.equal(legal.provider.de.phone, '');
-  assert.equal(legal.legalForm, '');
-  assert.equal(legal.vatId, '');
-});
-
 test('social: central list is empty until accounts are confirmed', () => {
   assert.deepEqual(socialLinks, []);
 });
@@ -210,14 +176,14 @@ test('LangSwitch aria-label is localized', () => {
 
 test('Footer links Impressum, Datenschutz, social and overview (absolute)', () => {
   const en = dist('index.html');
-  assert.ok(en.includes('href="https://games.luport.de/impressum/"'));
-  assert.ok(en.includes('href="https://games.luport.de/privacy/"'));
+  assert.ok(en.includes('href="https://luport.de/impressum.html"'));
+  assert.ok(en.includes('href="https://luport.de/privacy.html"'));
   assert.ok(en.includes('href="https://games.luport.de/"'));
   assert.ok(!/footer-social/.test(en), 'no social section by default');
   assert.ok(!/rel="[^"]*\bme\b/.test(en), 'no rel=me');
   const de = dist('de/index.html');
-  assert.ok(de.includes('href="https://games.luport.de/de/impressum/"'));
-  assert.ok(de.includes('href="https://games.luport.de/de/datenschutz/"'));
+  assert.ok(de.includes('href="https://luport.de/impressum.html"'));
+  assert.ok(de.includes('href="https://luport.de/privacy.html"'));
   assert.ok(de.includes('href="https://games.luport.de/de/"'));
 });
 
@@ -236,7 +202,7 @@ test('404: no canonical/hreflang, noindex', () => {
 });
 
 test('only the small inline embed script, no external scripts, fonts or CDNs', () => {
-  for (const f of ['index.html', 'de/index.html', 'devlog/index.html', 'privacy/index.html']) {
+  for (const f of ['index.html', 'de/index.html', 'devlog/index.html']) {
     const html = dist(f);
     assert.ok(!/<script[^>]*\bsrc=/i.test(html), `${f} has an external script`);
     assert.equal((html.match(/<script/gi) ?? []).length, 1, `${f}: exactly one inline script`);
@@ -246,7 +212,7 @@ test('only the small inline embed script, no external scripts, fonts or CDNs', (
 });
 
 test('framed pages hide their own header and overview link (class "embedded" on <html>)', () => {
-  for (const f of ['index.html', 'de/index.html', 'devlog/index.html', 'privacy/index.html', '404.html']) {
+  for (const f of ['index.html', 'de/index.html', 'devlog/index.html', '404.html']) {
     const html = dist(f);
     assert.match(html, /window\.self!==window\.top/, f);
     assert.match(html, /className\+=' embedded'/, f);
@@ -264,8 +230,8 @@ test('entry pages (base root, EN and DE) open the start page viewer when called 
   assert.ok(de.includes("localStorage.setItem('luport-lang','de')"));
 });
 
-test('other pages (devlog, legal, 404) never redirect', () => {
-  for (const f of ['devlog/index.html', 'privacy/index.html', 'de/datenschutz/index.html', '404.html']) {
+test('other pages (devlog, 404) never redirect', () => {
+  for (const f of ['devlog/index.html', '404.html']) {
     assert.ok(!/location\.replace/.test(dist(f)), f);
   }
 });
@@ -299,63 +265,11 @@ test('RSS: links contain base, umlauts correct, no drafts', () => {
   assert.ok(de.includes('First post (English)'));
 });
 
-test('Impressum EN/DE: legal basis, provider data, email', () => {
-  const de = dist('de/impressum/index.html');
-  assert.match(de, /<html lang="de"/);
-  assert.ok(de.includes('Angaben gemäß § 5 DDG'));
-  assert.ok(de.includes('Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV'));
-  assert.ok(de.includes('Fabrizio La Verde') && de.includes('Leuschnerstraße 23') && de.includes('67063 Ludwigshafen am Rhein'));
-  assert.ok(de.includes('luport.games@gmail.com'));
-  assert.ok(!/\[[^\]]+\]/.test(de));
-  const en = dist('impressum/index.html');
-  assert.ok(en.includes('Legal notice'));
-  assert.ok(en.includes('§ 5 DDG') && en.includes('§ 18 (2) MStV'));
-  assert.ok(en.includes('Leuschnerstrasse 23') && en.includes('Ludwigshafen am Rhein, Germany'));
-  // phone is optional and not rendered while empty
-  assert.ok(!/Telefon:|Phone:/.test(en + de));
-  // optional fields are not rendered while empty
-  assert.ok(!/USt|VAT|Rechtsform|Legal form/.test(en + de));
-});
 
-test('Impressum renders legalForm and vatId when set', () => {
-  const h = dist('impressum-full/index.html');
-  assert.ok(h.includes('Test GbR') && h.includes('DE123456789'));
-  assert.match(h, /VAT ID/);
-});
-
-test('Privacy EN/DE: GitHub Pages as host, all Luport sites, no newsletter section, no cookies', () => {
-  for (const [file, lang] of [['privacy/index.html', 'en'], ['de/datenschutz/index.html', 'de']]) {
-    const h = dist(file);
-    assert.match(h, new RegExp(`<html lang="${lang}"`));
-    assert.ok(h.includes('GitHub Pages'));
-    for (const s of ['luport.de', 'games.luport.de', 'ai.luport.de', 'studio.luport.de', 'consulting.luport.de']) {
-      assert.ok(h.includes(s), `${file} missing ${s}`);
-    }
-    // general wording instead of single projects, so future projects are covered
-    for (const s of ['slow-giant', 'curveball', 'cerebro', 'statusline', 'block-shots']) {
-      assert.ok(!h.match(/<article class="legal"[\s\S]*<\/article>/)[0].includes(s), `${file} must not list single project ${s}`);
-    }
-    assert.ok(lang === 'de' ? /mit (seinen|ihren) Projektseiten/.test(h) : /with (its|their) project pages/.test(h), `${file} project pages wording`);
-    assert.ok(!/newsletter|opt-in/i.test(h.match(/<article class="legal"[\s\S]*<\/article>/)[0]), `${file} must not mention a newsletter`);
-    assert.ok(!/without JavaScript|ohne JavaScript/.test(h.match(/<article class="legal"[\s\S]*<\/article>/)[0]), `${file} must not claim JS-free`);
-    assert.ok(h.includes('luport-lang') || /local storage|lokalen Speicher/.test(h), `${file} must mention the language setting in local storage`);
-    assert.ok(/<h2>9\. /.test(h) && !/<h2>10\. /.test(h), `${file} numbering must end at 9`);
-    assert.ok(h.includes('youtube-nocookie.com') && h.includes('Gordon House, Barrow Street, Dublin 4') && h.includes('https://policies.google.com/privacy'), `${file} YouTube section`);
-    assert.match(h, /Art\. 6 (Abs\. 1 lit\. a DSGVO|\(1\)\(a\) GDPR)/);
-    assert.match(h, /Art\. 6 (Abs\. 1 lit\. f DSGVO|\(1\)\(f\) GDPR)/);
-  }
-  const en = dist('privacy/index.html');
-  const de = dist('de/datenschutz/index.html');
-  for (const h of [en, de]) {
-    assert.match(h, /Data Privacy Framework/);
-    assert.match(h, /Art\. 45/);
-    assert.ok(h.includes('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'));
-    assert.match(h, /class="objection"/);
-    assert.match(h, /Art\. 21/);
-    assert.match(h, /Google/);
-    assert.match(h, /Gmail/);
-  }
-  assert.ok(de.includes('Art. 21 DSGVO: Du') && en.includes('Art. 21 GDPR: You'), 'space after the objection heading');
-  assert.ok(dist('de/datenschutz/index.html').includes('Datenschutzerklärung'));
-  assert.ok(dist('de/datenschutz/index.html').includes('Cookies'));
+test('no own legal pages: Impressum and privacy are central on luport.de (owner, 2026-12-21)', () => {
+  assert.ok(!existsSync(join(root, 'src/legal')), 'src/legal still exists');
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  for (const k of ['./Impressum.astro', './Privacy.astro', './legal-data']) assert.ok(!(k in pkg.exports), `export ${k}`);
+  for (const f of ['impressum/index.html', 'de/impressum/index.html', 'privacy/index.html', 'de/datenschutz/index.html', 'impressum-full/index.html'])
+    assert.ok(!existsSync(join(root, 'example/dist', f)), `example still builds ${f}`);
 });
