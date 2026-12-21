@@ -164,6 +164,14 @@ test('Base sets lang, theme CSS variables, canonical and hreflang', () => {
   assert.match(de, /<html lang="de"/);
 });
 
+test('Grundgerüst: Kopfzeile mit Rückweg zu luport.de (Marke „Luport“) neben dem Sprachumschalter', () => {
+  for (const f of ['index.html', 'de/index.html', 'devlog/index.html', '404.html']) {
+    const html = dist(f);
+    assert.match(html, /<header class="site-header"><a class="site-home" href="https:\/\/luport\.de\/"[^>]*>Luport<\/a>/, f);
+  }
+  assert.match(dist('index.html'), /\.site-header\{display:flex;justify-content:space-between/);
+});
+
 test('LangSwitch is a plain link to the other language', () => {
   assert.match(dist('index.html'), /<a [^>]*href="\/example\/de\/"[^>]*hreflang="de"/);
   assert.match(dist('de/index.html'), /<a [^>]*href="\/example\/"[^>]*hreflang="en"/);

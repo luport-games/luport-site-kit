@@ -1,6 +1,6 @@
 {
   "name": "@luport/site-kit",
-  "version": "6.0.0",
+  "version": "9.0.0",
   "description": "Shared Astro building blocks for the Luport Games websites",
   "type": "module",
   "private": true,
