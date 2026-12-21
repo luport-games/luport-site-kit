@@ -19,8 +19,17 @@ interface Props {
   noindex?: boolean;
   /** footer social links; defaults to the (empty) central list in social.ts */
   social?: SocialLink[];
+  /** breadcrumb levels after "Luport / Games", e.g. [{ label: 'The Slow Giant' }] or, on a subpage,
+   *  [{ label: 'The Slow Giant', href: '/slow-giant/' }, { label: 'Devlog' }]. The last level is the current page (no link). */
+  crumbs?: { label: string; href?: string }[];
 }
-const { lang, title, description, altPath, theme, noindex = false, social } = Astro.props;
+const { lang, title, description, altPath, theme, noindex = false, social, crumbs = [] } = Astro.props;
+// Grundgerüst: Luport (luport.de) / Games (games.luport.de) / project …; the last level is the current page
+const trail = [
+  { label: 'Luport', href: 'https://luport.de/' },
+  { label: 'Games', href: 'https://games.luport.de/' },
+  ...crumbs,
+].map((c, i, all) => (i === all.length - 1 ? { label: c.label } : c));
 const other = otherLang(lang);
 const base = import.meta.env.BASE_URL;
 const site = Astro.site;
@@ -61,7 +70,7 @@ const embedScript =
   </head>
   <body>
     <a class="skip" href="#main">{ui[lang].skip}</a>
-    <header class="site-header"><a class="site-home" href="https://luport.de/">Luport</a><LangSwitch lang={lang} altPath={altPath} /></header>
+    <header class="site-header"><nav class="crumbs" aria-label="Breadcrumb"><ol>{trail.map((c) => <li>{c.href ? <a href={c.href} target="_top">{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol></nav><LangSwitch lang={lang} altPath={altPath} /></header>
     <main id="main"><slot /></main>
     <Footer lang={lang} social={social} />
   </body>

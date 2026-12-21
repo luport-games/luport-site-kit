@@ -8,7 +8,7 @@ import { theme } from '../../../theme.ts';
 const lang = 'de';
 const posts = getPosts(await getCollection('devlog'), lang);
 ---
-<Base lang={lang} title="Devlog" description="Devlog" altPath="/devlog/" theme={theme}>
+<Base lang={lang} title="Devlog" description="Devlog" altPath="/devlog/" theme={theme} crumbs={[{ label: 'Example', href: '/example/de/' }, { label: 'Devlog' }]}>
   <h1>Devlog</h1>
   <ul>
     {posts.map((p) => (

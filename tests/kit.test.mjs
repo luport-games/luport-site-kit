@@ -164,12 +164,40 @@ test('Base sets lang, theme CSS variables, canonical and hreflang', () => {
   assert.match(de, /<html lang="de"/);
 });
 
-test('Grundgerüst: Kopfzeile mit Rückweg zu luport.de (Marke „Luport“) neben dem Sprachumschalter', () => {
-  for (const f of ['index.html', 'de/index.html', 'devlog/index.html', '404.html']) {
+const crumbItems = (html, f) => {
+  const m = html.match(/<header class="site-header"><nav class="crumbs" aria-label="Breadcrumb"><ol>([\s\S]*?)<\/ol><\/nav>/);
+  assert.ok(m, `${f}: Kopfzeile beginnt mit nav.crumbs`);
+  return [...m[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => x[1]);
+};
+const txt = (s) => s.replace(/<[^>]+>/g, '').trim();
+
+test('Grundgerüst: Brotkrumen Luport / Games / Projekt in der Kopfzeile (ersetzt den alten Rückweg)', () => {
+  for (const [f, labels] of [
+    ['index.html', ['Luport', 'Games', 'Example']],
+    ['de/index.html', ['Luport', 'Games', 'Example']],
+    ['devlog/index.html', ['Luport', 'Games', 'Example', 'Devlog']],
+    ['404.html', ['Luport', 'Games']],
+  ]) {
     const html = dist(f);
-    assert.match(html, /<header class="site-header"><a class="site-home" href="https:\/\/luport\.de\/"[^>]*>Luport<\/a>/, f);
+    const items = crumbItems(html, f);
+    assert.deepEqual(items.map(txt), labels, f);
+    assert.match(items[0], /^<a href="https:\/\/luport\.de\/" target="_top">Luport<\/a>$/, f);
+    assert.match(items[1], items.length === 2 ? /aria-current="page"/ : /^<a href="https:\/\/games\.luport\.de\/" target="_top">Games<\/a>$/, f);
+    const last = items.at(-1);
+    assert.match(last, /^<span aria-current="page">/, `${f}: letzte Stufe ist die aktuelle Seite, ohne Link`);
+    for (const mid of items.slice(1, -1)) assert.match(mid, /^<a href="[^"]+" target="_top">/, f);
+    assert.doesNotMatch(html, /class="site-home"/, `${f}: kein doppelter Rückweg`);
   }
-  assert.match(dist('index.html'), /\.site-header\{display:flex;justify-content:space-between/);
+  assert.match(dist('devlog/index.html'), /<li><a href="\/example\/" target="_top">Example<\/a><\/li>/);
+  const css = dist('index.html');
+  assert.match(css, /\.crumbs ol\{/);
+  assert.match(css, /\.crumbs li\+li::before\{content:"\/"/);
+});
+
+test('Grundgerüst: volle Textbreite wie die Detailseiten (1048 px Text, main 1088 px mit 20 px Rand)', () => {
+  const css = dist('index.html');
+  assert.match(css, /main\{max-width:1088px;margin:0 auto;padding:0 20px 40px\}/);
+  assert.doesNotMatch(css, /46rem/);
 });
 
 test('LangSwitch is a plain link to the other language', () => {

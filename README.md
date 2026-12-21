@@ -22,7 +22,7 @@ The kit repository is public (`luport-games/luport-site-kit`). Later from GitHub
 
 | Import | What |
 |---|---|
-| `@luport/site-kit/Base.astro` | Page shell: `<html lang>`, head (title, description, canonical, hreflang), theme CSS variables, header with the way back to luport.de ("Luport", since v9) and the language switch, footer, `<slot/>`, `<slot name="head"/>` |
+| `@luport/site-kit/Base.astro` | Page shell: `<html lang>`, head (title, description, canonical, hreflang), theme CSS variables, header with the breadcrumb `Luport / Games / <project>` (since v10; prop `crumbs` = levels after Games, the last one is the current page) and the language switch; `main` 1088 px wide (1048 px text, same as the other Luport detail pages), footer, `<slot/>`, `<slot name="head"/>` |
 | `@luport/site-kit/LangSwitch.astro` | Plain link to the other language (used by Base) |
 | `@luport/site-kit/Footer.astro` | Impressum, Datenschutz (absolute links to the central pages https://luport.de/impressum.html and https://luport.de/privacy.html), link to the overview, and a social section only if links are configured (see below) |
 | `@luport/site-kit/Newsletter.astro` | Form; with `action={null}` it renders nothing |

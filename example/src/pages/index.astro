@@ -3,7 +3,7 @@ import Base from '@luport/site-kit/Base.astro';
 import Newsletter from '@luport/site-kit/Newsletter.astro';
 import { theme } from '../theme.ts';
 ---
-<Base lang="en" title="Example" description="Example site" altPath="/de/" theme={theme}>
+<Base lang="en" title="Example" description="Example site" altPath="/de/" theme={theme} crumbs={[{ label: 'Example' }]}>
   <h1>Example</h1>
   <Newsletter action={null} lang="en" />
 </Base>
